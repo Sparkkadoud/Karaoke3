@@ -106,12 +106,124 @@
             border: 1px solid rgba(255, 255, 255, 0.12);
         }
         .song-card {
-            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+            transition: translate 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
         }
-        .song-card:hover {
-            transform: translateY(-6px);
-            border-color: rgba(236, 72, 153, 0.55);
-            box-shadow: 0 20px 40px -15px rgba(168, 85, 247, 0.35);
+        .song-card:focus-within {
+            border-color: var(--genre-accent);
+        }
+        @media (hover: hover) {
+            .song-card:hover {
+                translate: 0 -5px;
+                border-color: var(--genre-accent);
+                box-shadow: 0 16px 30px -22px var(--genre-accent);
+            }
+            .song-card:hover .song-card-mark {
+                transform: translate(-10px, -7px) rotate(-9deg);
+                opacity: 0.5;
+            }
+        }
+        .song-card-cover {
+            background: linear-gradient(120deg, color-mix(in srgb, var(--genre-accent) 29%, #141026), #19162d 85%);
+        }
+        .song-card-mark {
+            color: var(--genre-accent);
+            opacity: 0.22;
+            transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease;
+        }
+        .genre-badge {
+            color: color-mix(in srgb, var(--genre-accent) 65%, white);
+            background: color-mix(in srgb, var(--genre-accent) 20%, #131125);
+            border-color: color-mix(in srgb, var(--genre-accent) 40%, transparent);
+        }
+        .genre-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.55rem 0.85rem;
+            border: 1px solid rgb(255 255 255 / 0.15);
+            border-radius: 9999px;
+            background: rgb(255 255 255 / 0.05);
+            color: #e2e8f0;
+            font-size: 0.8rem;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: background-color 0.22s ease, border-color 0.22s ease, translate 0.22s ease;
+        }
+        .genre-chip i, .genre-menu-item i, .genre-title-icon { color: var(--genre-accent); }
+        .genre-chip:hover, .genre-chip[aria-pressed="true"], .genre-menu-item[aria-pressed="true"] {
+            border-color: color-mix(in srgb, var(--genre-accent) 65%, transparent);
+            background: color-mix(in srgb, var(--genre-accent) 22%, #161329);
+            color: white;
+        }
+        .genre-chip:active { translate: 0 2px; }
+        .genre-chip:focus-visible, .genre-menu-item:focus-visible {
+            outline: 2px solid var(--genre-accent);
+            outline-offset: 2px;
+        }
+
+        .stage-hero {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            background: radial-gradient(ellipse at 94% 10%, #43234e 0%, transparent 57%), #17142b;
+        }
+        .stage-art {
+            position: absolute;
+            inset: 0 0 0 auto;
+            width: 44%;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            pointer-events: none;
+            mask-image: linear-gradient(90deg, transparent, black 30%);
+        }
+        .stage-record {
+            width: clamp(14rem, 25vw, 23rem);
+            aspect-ratio: 1;
+            border: 1px solid rgb(232 197 248 / 0.45);
+            border-radius: 50%;
+            background:
+                repeating-radial-gradient(circle, transparent 0 8px, rgb(228 175 249 / 0.17) 9px 10px),
+                conic-gradient(from 50deg, #2b2346, #76476e, #281e43, #57385f, #2b2346);
+            box-shadow: 0 0 0 15px rgb(216 168 234 / 0.08);
+            animation: stageTurn 23s linear infinite;
+        }
+        .stage-mic {
+            position: absolute;
+            color: #fce7ff;
+            font-size: clamp(3.6rem, 7vw, 6rem);
+            text-shadow: 0 8px 26px #281638;
+            animation: stageFloat 5s ease-in-out infinite;
+        }
+        .stage-wave {
+            position: absolute;
+            bottom: 14%;
+            right: 7%;
+            display: flex;
+            align-items: end;
+            gap: 5px;
+            height: 2rem;
+            color: #ebafe2;
+        }
+        .stage-wave span {
+            width: 4px;
+            height: 100%;
+            border-radius: 4px;
+            background: currentColor;
+            transform-origin: bottom;
+            animation: eqBar 1.6s ease-in-out infinite alternate;
+        }
+        .stage-wave span:nth-child(3n+1) { animation-delay: -0.65s; }
+        .stage-wave span:nth-child(3n+2) { animation-delay: -0.25s; }
+        .stage-wave span:nth-child(even) { opacity: 0.6; }
+        @keyframes stageTurn { to { transform: rotate(1turn); } }
+        @keyframes stageFloat {
+            0%, 100% { transform: translateY(3px) rotate(-11deg); }
+            50% { transform: translateY(-7px) rotate(-7deg); }
+        }
+        @media (max-width: 767px) {
+            .stage-art { width: 62%; opacity: 0.22; mask-image: linear-gradient(90deg, transparent, black 54%); }
+            .stage-wave { display: none; }
         }
 
         .neon-text-gradient {
@@ -140,28 +252,43 @@
         }
 
         @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(14px); }
+            from { opacity: 0; transform: translateY(16px); }
             to { opacity: 1; transform: translateY(0); }
         }
         .animate-fade-up {
-            animation: fadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: fadeUp 0.44s cubic-bezier(0.22, 1, 0.36, 1) backwards;
         }
 
         @keyframes modalPop {
-            from { opacity: 0; transform: scale(0.94); }
-            to { opacity: 1; transform: scale(1); }
+            from { opacity: 0; transform: translateY(12px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
         }
         .animate-modal-pop {
-            animation: modalPop 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: modalPop 0.32s cubic-bezier(0.22, 1, 0.36, 1) backwards;
         }
 
         /* Equalizador para vídeos sem URL */
         @keyframes eqBar {
-            0%, 100% { height: 22%; }
-            50% { height: 100%; }
+            0%, 100% { transform: scaleY(0.28); }
+            50% { transform: scaleY(1); }
         }
         .eq-bar {
+            height: 100%;
+            transform-origin: bottom;
             animation: eqBar 1.1s ease-in-out infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                animation-delay: 0ms !important;
+                transition-duration: 0.01ms !important;
+            }
+            .song-card:hover, .song-card:hover .song-card-mark,
+            .btn-primary-gradient:hover, .btn-primary-gradient:active {
+                translate: none;
+                transform: none;
+            }
         }
 
         /* Container YouTube edge-to-edge sem overlays visíveis */
@@ -215,40 +342,19 @@
                 <nav class="hidden md:flex items-center gap-2">
                     <button onclick="setFilter('ALL')" id="nav-all"
                         class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2">
-                        <i class="fa-solid fa-music text-xs"></i>
+                        <i class="fa-solid fa-music text-xs" aria-hidden="true"></i>
                         Todas as Músicas
                     </button>
 
                     <div class="relative" id="styles-dropdown-wrapper">
-                        <button onclick="toggleStylesDropdown()" id="nav-styles"
+                        <button onclick="toggleStylesDropdown()" id="nav-styles" aria-expanded="false" aria-controls="styles-dropdown"
                             class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2">
-                            <i class="fa-solid fa-layer-group text-xs"></i>
+                            <i class="fa-solid fa-layer-group text-xs" aria-hidden="true"></i>
                             Estilos
-                            <i class="fa-solid fa-chevron-down text-[10px] transition-transform" id="styles-chevron"></i>
+                            <i class="fa-solid fa-chevron-down text-[10px] transition-transform" id="styles-chevron" aria-hidden="true"></i>
                         </button>
                         <div id="styles-dropdown"
-                            class="hidden absolute left-0 mt-2 w-56 rounded-2xl glass-strong border border-white/15 shadow-2xl p-2 z-50 animate-modal-pop">
-                            <button onclick="setFilter('Disney Songs'); toggleStylesDropdown(false);"
-                                class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-100 hover:bg-blue-500/25 flex items-center gap-3 transition-colors">
-                                <span class="w-8 h-8 rounded-lg bg-blue-500/25 text-blue-300 flex items-center justify-center">
-                                    <i class="fa-solid fa-wand-magic-sparkles"></i>
-                                </span>
-                                <div>
-                                    <div class="font-semibold">Disney Songs</div>
-                                    <div class="text-[11px] text-slate-300">Clássicos mágicos</div>
-                                </div>
-                            </button>
-                            <button onclick="setFilter('POP'); toggleStylesDropdown(false);"
-                                class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-100 hover:bg-pink-500/25 flex items-center gap-3 transition-colors mt-1">
-                                <span class="w-8 h-8 rounded-lg bg-pink-500/25 text-pink-300 flex items-center justify-center">
-                                    <i class="fa-solid fa-fire"></i>
-                                </span>
-                                <div>
-                                    <div class="font-semibold">POP</div>
-                                    <div class="text-[11px] text-slate-300">Êxitos atuais</div>
-                                </div>
-                            </button>
-                        </div>
+                            class="hidden absolute left-0 mt-2 w-56 max-h-[60vh] overflow-y-auto rounded-2xl glass-strong border border-white/15 shadow-2xl p-2 z-50 animate-modal-pop"></div>
                     </div>
                 </nav>
 
@@ -264,7 +370,7 @@
                         </span>
                     </button>
 
-                    <button onclick="openAdminAccess()"
+                    <button onclick="openAdminAccess()" aria-label="Painel Admin"
                         class="px-3 sm:px-4 py-2 rounded-xl bg-white/10 hover:bg-purple-500/35 border border-purple-400/30 text-sm font-semibold text-white flex items-center gap-2 transition-all">
                         <i class="fa-solid fa-shield-halved text-purple-300"></i>
                         <span class="hidden sm:inline">Painel Admin</span>
@@ -273,7 +379,7 @@
                     <!-- Botão Mobile -->
                     <button onclick="toggleMobileMenu()" id="mobile-menu-btn"
                         class="md:hidden w-10 h-10 rounded-xl glass flex items-center justify-center text-white"
-                        aria-label="Abrir menu">
+                        aria-label="Abrir menu" aria-expanded="false" aria-controls="mobile-menu">
                         <i class="fa-solid fa-bars text-lg" id="mobile-menu-icon"></i>
                     </button>
                 </div>
@@ -286,14 +392,7 @@
                     <i class="fa-solid fa-music w-4"></i> Todas as Músicas
                 </button>
                 <div class="px-4 pt-2 pb-1 text-[10px] uppercase tracking-widest text-slate-400 font-bold">Estilos</div>
-                <button onclick="setFilter('Disney Songs'); toggleMobileMenu(false);" id="mob-disney"
-                    class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2.5">
-                    <i class="fa-solid fa-wand-magic-sparkles w-4 text-blue-300"></i> Disney Songs
-                </button>
-                <button onclick="setFilter('POP'); toggleMobileMenu(false);" id="mob-pop"
-                    class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2.5">
-                    <i class="fa-solid fa-fire w-4 text-pink-300"></i> POP
-                </button>
+                <div id="mobile-styles" class="grid grid-cols-2 gap-1 max-h-[46vh] overflow-y-auto"></div>
             </div>
         </div>
     </header>
@@ -301,12 +400,17 @@
     <!-- ======================= CONTEÚDO PRINCIPAL ======================= -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-16 flex-1 w-full">
         <!-- Hero Limpo & Vibrante -->
-        <section class="mb-10 animate-fade-up">
-            <div class="glass rounded-3xl p-6 sm:p-10 relative overflow-hidden">
-                <div class="relative z-10 max-w-3xl">
+        <section class="mb-8 animate-fade-up">
+            <div class="stage-hero glass rounded-3xl p-6 sm:p-10 lg:p-12">
+                <div class="stage-art" aria-hidden="true">
+                    <div class="stage-record"></div>
+                    <i class="fa-solid fa-microphone-lines stage-mic"></i>
+                    <div class="stage-wave"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                </div>
+                <div class="relative z-10 max-w-xl md:max-w-[58%]">
                     <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-white/15 text-pink-200 text-xs font-semibold mb-4">
                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                        Palco aberto • Vídeo em máxima resolução
+                        Palco aberto
                     </span>
                     <h2 class="font-display text-3xl sm:text-5xl font-black tracking-tight mb-3 text-white">
                         Escolhe a tua música e <span class="neon-text-gradient">brilha no palco</span>.
@@ -320,11 +424,12 @@
                         <input
                             type="text"
                             id="search-input"
+                            aria-label="Pesquisar por música ou artista"
                             oninput="handleSearch(this.value)"
                             placeholder="Pesquisar por música ou artista..."
                             class="w-full pl-12 pr-12 py-4 rounded-2xl bg-white/10 border border-white/20 focus:border-pink-400 focus:ring-2 focus:ring-pink-500/30 outline-none text-white placeholder-slate-300 text-sm sm:text-base transition-all shadow-inner"
                         />
-                        <button id="clear-search-btn" onclick="clearSearch()"
+                        <button id="clear-search-btn" onclick="clearSearch()" aria-label="Limpar pesquisa"
                             class="hidden absolute right-4 top-1/2 -translate-y-1/2 text-slate-300 hover:text-white transition-colors">
                             <i class="fa-solid fa-circle-xmark text-lg"></i>
                         </button>
@@ -334,17 +439,14 @@
         </section>
 
         <!-- Cabeçalho da Lista -->
-        <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-            <div>
-                <h3 id="current-category-title" class="font-display text-2xl font-bold text-white flex items-center gap-2.5">
+        <section class="mb-6">
+            <nav id="genre-filters" aria-label="Filtrar por estilo musical"
+                class="flex items-center gap-2 overflow-x-auto p-1 pb-3 sm:flex-wrap"></nav>
+            <div class="mt-4">
+                <h3 id="current-category-title" tabindex="-1" class="font-display text-2xl font-bold text-white flex items-center gap-2.5">
                     Todas as Músicas
                 </h3>
-                <p id="songs-count-label" class="text-sm text-slate-300 mt-0.5">A carregar catálogo...</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-                <button onclick="setFilter('ALL')" id="pill-all" class="px-4 py-1.5 rounded-full text-xs font-semibold transition-all border">Todas</button>
-                <button onclick="setFilter('Disney Songs')" id="pill-disney" class="px-4 py-1.5 rounded-full text-xs font-semibold transition-all border">Disney Songs</button>
-                <button onclick="setFilter('POP')" id="pill-pop" class="px-4 py-1.5 rounded-full text-xs font-semibold transition-all border">POP</button>
+                <p id="songs-count-label" aria-live="polite" class="text-sm text-slate-300 mt-0.5">A carregar catálogo...</p>
             </div>
         </section>
 
@@ -357,7 +459,7 @@
                 <i class="fa-solid fa-magnifying-glass-minus"></i>
             </div>
             <h4 class="font-display text-xl font-bold text-white mb-1">Nenhuma música encontrada</h4>
-            <p class="text-slate-300 text-sm mb-5">Tenta outro termo de pesquisa ou muda de estilo.</p>
+            <p id="empty-message" class="text-slate-300 text-sm mb-5"></p>
             <button onclick="resetFilters()" class="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-sm font-semibold transition-colors">
                 Ver todas as músicas
             </button>
@@ -523,9 +625,9 @@
             </div>
             <form onsubmit="handleAdminLogin(event)" class="space-y-4">
                 <div>
-                    <input type="password" id="admin-password-input" required placeholder="Palavra-passe"
+                    <input type="password" id="admin-password-input" autocomplete="current-password" required placeholder="Palavra-passe"
                         class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 focus:border-purple-400 outline-none text-white text-center tracking-widest text-sm">
-                    <p id="admin-login-error" class="hidden text-xs text-red-400 text-center mt-2">Palavra-passe incorreta.</p>
+                    <p id="admin-login-error" role="alert" class="hidden text-xs text-red-400 text-center mt-2"></p>
                 </div>
                 <div class="flex gap-2.5 pt-1">
                     <button type="button" onclick="closeAdminLogin()"
@@ -551,7 +653,7 @@
                     </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <button onclick="openSongFormModal()"
+                    <button onclick="openSongFormModal()" id="admin-new-song"
                         class="px-4 py-2.5 rounded-xl btn-primary-gradient text-white text-sm font-bold flex items-center gap-2 shadow-lg">
                         <i class="fa-solid fa-plus"></i> Nova Música
                     </button>
@@ -564,7 +666,7 @@
 
             <!-- Abas Admin -->
             <div class="flex flex-wrap items-center justify-between gap-3 my-6">
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                     <button onclick="switchAdminTab('queue')" id="admin-tab-queue"
                         class="px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2">
                         <i class="fa-solid fa-list-ol"></i> Lista de Espera (<span id="admin-queue-count">0</span>)
@@ -572,6 +674,10 @@
                     <button onclick="switchAdminTab('songs')" id="admin-tab-songs"
                         class="px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2">
                         <i class="fa-solid fa-compact-disc"></i> Catálogo (<span id="admin-songs-count">0</span>)
+                    </button>
+                    <button onclick="switchAdminTab('genres')" id="admin-tab-genres"
+                        class="px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-layer-group" aria-hidden="true"></i> Estilos
                     </button>
                 </div>
                 <button onclick="clearCompletedQueue()" id="clear-completed-btn"
@@ -595,6 +701,32 @@
                     <tbody id="admin-songs-table-body" class="divide-y divide-white/5 text-sm"></tbody>
                 </table>
             </div>
+
+            <section id="admin-section-genres" aria-label="Estilos musicais" class="hidden grid items-start gap-4 lg:grid-cols-[20rem_minmax(0,1fr)] animate-fade-up">
+                <form id="genre-form" onsubmit="saveGenre(event)" class="glass rounded-2xl p-5">
+                    <h3 id="genre-form-title" class="font-display text-lg font-bold text-white mb-4">Novo estilo</h3>
+                    <fieldset id="genre-form-fields" class="space-y-4 disabled:opacity-50" disabled>
+                        <input type="hidden" id="genre-form-id">
+                        <div>
+                            <label for="genre-form-name" class="block text-sm font-semibold text-slate-200 mb-1.5">Nome do estilo</label>
+                            <input type="text" id="genre-form-name" required maxlength="60" placeholder="Ex.: Jazz"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 focus:border-purple-400 outline-none text-sm text-white">
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button id="genre-submit" type="submit" class="btn-primary-gradient rounded-xl px-4 py-2.5 text-sm font-bold text-white">Criar estilo</button>
+                            <button id="genre-cancel" type="button" onclick="resetGenreForm()" class="hidden rounded-xl bg-white/10 hover:bg-white/20 px-4 py-2.5 text-sm font-semibold">Cancelar</button>
+                        </div>
+                    </fieldset>
+                    <p id="genre-form-error" role="alert" class="hidden mt-3 text-sm text-red-300"></p>
+                </form>
+
+                <div class="glass rounded-2xl p-5">
+                    <h3 class="font-display text-lg font-bold text-white">Estilos do catálogo</h3>
+                    <p id="admin-genres-status" role="status" class="mt-3 text-sm text-slate-300"></p>
+                    <button id="admin-genres-retry" type="button" onclick="loadGenres()" class="hidden mt-3 rounded-xl bg-white/10 hover:bg-white/20 px-3 py-2 text-sm font-semibold">Tentar novamente</button>
+                    <ul id="admin-genres-list" class="divide-y divide-white/10" aria-label="Lista de estilos"></ul>
+                </div>
+            </section>
         </div>
     </div>
 
@@ -621,12 +753,9 @@
                         class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 focus:border-purple-400 outline-none text-white placeholder-slate-400 text-sm">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-200 mb-1">Estilo *</label>
-                    <select id="sf-style" required
-                        class="w-full px-3.5 py-2.5 rounded-xl bg-stage-900 border border-white/20 focus:border-purple-400 outline-none text-white text-sm">
-                        <option value="Disney Songs">Disney Songs</option>
-                        <option value="POP">POP</option>
-                    </select>
+                    <label for="sf-style" class="block text-xs font-semibold text-slate-200 mb-1">Estilo</label>
+                    <select id="sf-style"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-stage-900 border border-white/20 focus:border-purple-400 outline-none text-white text-sm"></select>
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-200 mb-1">
@@ -661,7 +790,20 @@
     <script>
         const STORAGE_SONGS_KEY = 'micon_songs_v3';
         const STORAGE_QUEUE_KEY = 'micon_queue_v3';
-        const ADMIN_PASSWORD = 'admin123';
+        const ALL_GENRES = { name: 'Todas', icon: 'fa-music', accent: '#c4a5fb' };
+        const MUSIC_GENRES = [
+            { name: 'POP', icon: 'fa-fire', accent: '#f3a2c9' },
+            { name: 'Disney Songs', icon: 'fa-wand-magic-sparkles', accent: '#a6bbff' },
+            { name: 'Rock', icon: 'fa-guitar', accent: '#f8aa85' },
+            { name: 'Hip-Hop', icon: 'fa-microphone-lines', accent: '#d5a5ee' },
+            { name: 'R&B', icon: 'fa-heart', accent: '#efa6b1' },
+            { name: 'Fado', icon: 'fa-guitar', accent: '#b8b7ef' },
+            { name: 'Samba', icon: 'fa-drum', accent: '#8fe0bb' },
+            { name: 'Reggaeton', icon: 'fa-bolt', accent: '#efd78b' },
+            { name: 'K-pop', icon: 'fa-star', accent: '#8ad9e5' },
+        ];
+        const initialGenres = new Map(MUSIC_GENRES.map(genre => [genreKey(genre.name), genre]));
+        const UNASSIGNED_GENRE = { ...ALL_GENRES, name: 'Sem estilo' };
 
         // Músicas de exemplo pré-carregadas
         const DEFAULT_SONGS = [
@@ -703,6 +845,9 @@
         let selectedSongForQueue = null;
         let isAdminAuthenticated = false;
         let currentAdminTab = 'queue';
+        let genres = new Map(initialGenres);
+        let genreLoadState = 'pending';
+        let savingGenre = false;
 
         // Estado do Player
         let activePlayerSong = null;
@@ -720,12 +865,34 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             loadData();
-            renderAll();
+            renderGenreControls();
+            renderAll(true);
+            loadGenres();
+
+            document.getElementById('admin-genres-list').addEventListener('click', handleGenreAction);
 
             document.addEventListener('click', (e) => {
+                const filterButton = e.target.closest('[data-genre-filter]');
+                if (filterButton) {
+                    setFilter(filterButton.dataset.genreFilter);
+                    if (filterButton.closest('#styles-dropdown, #mobile-menu')) {
+                        toggleStylesDropdown(false);
+                        toggleMobileMenu(false);
+                        document.getElementById('current-category-title').focus();
+                    }
+                }
                 const wrapper = document.getElementById('styles-dropdown-wrapper');
-                if (wrapper && !wrapper.contains(e.target)) {
+                if (!wrapper.contains(e.target)) toggleStylesDropdown(false);
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key !== 'Escape') return;
+                if (e.target.closest('#styles-dropdown-wrapper') && !document.getElementById('styles-dropdown').classList.contains('hidden')) {
                     toggleStylesDropdown(false);
+                    document.getElementById('nav-styles').focus();
+                } else if (e.target.closest('#mobile-menu')) {
+                    toggleMobileMenu(false);
+                    document.getElementById('mobile-menu-btn').focus();
                 }
             });
 
@@ -763,9 +930,9 @@
             try { localStorage.setItem(STORAGE_QUEUE_KEY, JSON.stringify(queue)); } catch (e) {}
         }
 
-        function renderAll() {
+        function renderAll(animateSongs = false) {
             updateNavStyles();
-            renderSongsGrid();
+            renderSongsGrid(animateSongs);
             renderPublicQueue();
             updateQueueBadge();
             if (!document.getElementById('admin-panel-modal').classList.contains('hidden')) {
@@ -774,12 +941,44 @@
         }
 
         // ================= NAVEGAÇÃO & FILTROS =================
+        function genreKey(name) { return String(name ?? '').normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('pt-PT'); }
+
+        function songGenreId(song) { return song.genreId ?? genreKey(song.style); }
+
+        function genreForSong(song) {
+            const id = songGenreId(song);
+            return genres.get(id) ?? UNASSIGNED_GENRE;
+        }
+
+        function renderGenreControls() {
+            if (currentFilter !== 'ALL' && !genres.has(currentFilter)) currentFilter = 'ALL';
+
+            const genreButton = ([key, genre], classes) => `
+                <button type="button" class="${classes}" data-genre-filter="${escapeHtml(key)}"
+                    style="--genre-accent: ${genre.accent}" aria-pressed="false">
+                    <i class="fa-solid ${genre.icon} fa-fw" aria-hidden="true"></i>${escapeHtml(genre.name)}
+                </button>`;
+
+            const menuItems = [...genres].map(genre => genreButton(genre,
+                'genre-menu-item w-full text-left flex items-center gap-2 px-2.5 py-2 rounded-xl border border-transparent text-sm text-slate-200 hover:bg-white/10')).join('');
+            document.getElementById('styles-dropdown').innerHTML = menuItems;
+            document.getElementById('mobile-styles').innerHTML = menuItems;
+            document.getElementById('genre-filters').innerHTML = [['ALL', ALL_GENRES], ...genres]
+                .map(genre => genreButton(genre, 'genre-chip')).join('');
+            const select = document.getElementById('sf-style');
+            const selected = select.value;
+            select.replaceChildren(new Option('Sem estilo', ''),
+                ...[...genres].map(([id, genre]) => new Option(genre.name, id)));
+            select.value = genres.has(selected) ? selected : '';
+        }
+
         function toggleStylesDropdown(forceState) {
             const dd = document.getElementById('styles-dropdown');
             const chevron = document.getElementById('styles-chevron');
             const shouldShow = typeof forceState === 'boolean' ? forceState : dd.classList.contains('hidden');
             dd.classList.toggle('hidden', !shouldShow);
             chevron.classList.toggle('rotate-180', shouldShow);
+            document.getElementById('nav-styles').setAttribute('aria-expanded', String(shouldShow));
         }
 
         function toggleMobileMenu(forceState) {
@@ -788,28 +987,33 @@
             const shouldShow = typeof forceState === 'boolean' ? forceState : menu.classList.contains('hidden');
             menu.classList.toggle('hidden', !shouldShow);
             icon.className = shouldShow ? 'fa-solid fa-xmark text-lg' : 'fa-solid fa-bars text-lg';
+            const button = document.getElementById('mobile-menu-btn');
+            button.setAttribute('aria-expanded', String(shouldShow));
+            button.setAttribute('aria-label', shouldShow ? 'Fechar menu' : 'Abrir menu');
         }
 
         function setFilter(filter) {
+            if (currentFilter === filter) return;
             currentFilter = filter;
-            renderAll();
+            updateNavStyles();
+            renderSongsGrid(true);
         }
 
-        function handleSearch(val) {
+        function handleSearch(val, animate = false) {
             searchQuery = val.trim().toLowerCase();
             document.getElementById('clear-search-btn').classList.toggle('hidden', !searchQuery);
-            renderSongsGrid();
+            renderSongsGrid(animate);
         }
 
-        function clearSearch() {
+        function clearSearch(animate = false) {
             document.getElementById('search-input').value = '';
-            handleSearch('');
+            handleSearch('', animate);
         }
 
         function resetFilters() {
             currentFilter = 'ALL';
-            clearSearch();
-            renderAll();
+            clearSearch(true);
+            updateNavStyles();
         }
 
         function updateNavStyles() {
@@ -821,32 +1025,24 @@
 
             const mobBase = 'w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2.5';
             document.getElementById('mob-all').className = `${mobBase} ${currentFilter === 'ALL' ? 'bg-purple-500/35 text-white' : 'text-slate-200 hover:bg-white/10'}`;
-            document.getElementById('mob-disney').className = `${mobBase} ${currentFilter === 'Disney Songs' ? 'bg-blue-500/35 text-white' : 'text-slate-200 hover:bg-white/10'}`;
-            document.getElementById('mob-pop').className = `${mobBase} ${currentFilter === 'POP' ? 'bg-pink-500/35 text-white' : 'text-slate-200 hover:bg-white/10'}`;
-
-            const setPill = (id, isActive, cls) => {
-                document.getElementById(id).className = `px-4 py-1.5 rounded-full text-xs font-semibold transition-all border ${
-                    isActive ? cls : 'bg-white/5 border-white/15 text-slate-200 hover:bg-white/15'
-                }`;
-            };
-            setPill('pill-all', currentFilter === 'ALL', 'bg-purple-500/35 border-purple-300 text-white');
-            setPill('pill-disney', currentFilter === 'Disney Songs', 'bg-blue-500/35 border-blue-300 text-white');
-            setPill('pill-pop', currentFilter === 'POP', 'bg-pink-500/35 border-pink-300 text-white');
+            document.querySelectorAll('[data-genre-filter]').forEach(button => {
+                button.setAttribute('aria-pressed', String(button.dataset.genreFilter === currentFilter));
+            });
 
             const titleEl = document.getElementById('current-category-title');
-            if (currentFilter === 'ALL') titleEl.innerHTML = `<i class="fa-solid fa-music text-purple-300"></i> Todas as Músicas`;
-            else if (currentFilter === 'Disney Songs') titleEl.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles text-blue-300"></i> Disney Songs`;
-            else titleEl.innerHTML = `<i class="fa-solid fa-fire text-pink-300"></i> POP`;
+            const genre = currentFilter === 'ALL' ? ALL_GENRES : genres.get(currentFilter);
+            titleEl.style.setProperty('--genre-accent', genre.accent);
+            titleEl.innerHTML = `<i class="fa-solid ${genre.icon} genre-title-icon" aria-hidden="true"></i> ${escapeHtml(currentFilter === 'ALL' ? 'Todas as Músicas' : genre.name)}`;
         }
 
         // ================= CATÁLOGO =================
-        function renderSongsGrid() {
+        function renderSongsGrid(animate = false) {
             const grid = document.getElementById('songs-grid');
             const emptyState = document.getElementById('empty-state');
             const countLabel = document.getElementById('songs-count-label');
 
             const filtered = songs.filter(s => {
-                const matchesStyle = currentFilter === 'ALL' || s.style.toLowerCase() === currentFilter.toLowerCase();
+                const matchesStyle = currentFilter === 'ALL' || songGenreId(s) === currentFilter;
                 const matchesSearch = !searchQuery ||
                     s.title.toLowerCase().includes(searchQuery) ||
                     s.artist.toLowerCase().includes(searchQuery);
@@ -856,29 +1052,29 @@
             countLabel.textContent = `${filtered.length} ${filtered.length === 1 ? 'música disponível' : 'músicas disponíveis'}`;
             if (filtered.length === 0) {
                 grid.innerHTML = '';
+                document.getElementById('empty-message').textContent = searchQuery
+                    ? 'Tenta outro termo de pesquisa ou muda de estilo.'
+                    : currentFilter === 'ALL' ? 'O catálogo ainda não tem músicas.' : 'Ainda não há músicas neste estilo.';
                 emptyState.classList.remove('hidden');
                 return;
             }
             emptyState.classList.add('hidden');
 
             grid.innerHTML = filtered.map((song, i) => {
-                const isDisney = song.style === 'Disney Songs';
-                const badgeStyle = isDisney ? 'bg-blue-500/25 text-blue-200 border-blue-300/30' : 'bg-pink-500/25 text-pink-200 border-pink-300/30';
-                const accentGrad = isDisney ? 'from-blue-500/40 via-indigo-500/25 to-purple-600/30' : 'from-pink-500/40 via-fuchsia-500/25 to-purple-600/30';
-                const iconClass = isDisney ? 'fa-wand-magic-sparkles text-blue-200' : 'fa-fire text-pink-200';
+                const genre = genreForSong(song);
                 const hasYt = Boolean(extractYouTubeId(song.videoUrl));
                 const sourceLabel = hasYt ? 'YouTube HD' : (song.videoUrl ? 'Vídeo MP4' : 'Palco Visual');
 
                 return `
-                    <article class="song-card glass rounded-3xl overflow-hidden flex flex-col animate-fade-up" style="animation-delay: ${Math.min(i * 40, 280)}ms">
-                        <div class="h-32 bg-gradient-to-br ${accentGrad} p-5 flex items-start justify-between relative overflow-hidden">
-                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${badgeStyle} backdrop-blur-md">
-                                <i class="fa-solid ${iconClass} mr-1"></i>${escapeHtml(song.style)}
+                    <article class="song-card glass rounded-3xl overflow-hidden flex flex-col${animate && i < 8 ? ' animate-fade-up' : ''}" style="--genre-accent: ${genre.accent}; animation-delay: ${Math.min(i * 40, 280)}ms">
+                        <div class="song-card-cover h-32 p-5 flex items-start justify-between relative overflow-hidden">
+                            <span class="genre-badge px-2.5 py-1 rounded-full text-[11px] font-bold border">
+                                <i class="fa-solid ${genre.icon} mr-1" aria-hidden="true"></i>${escapeHtml(genre.name)}
                             </span>
                             <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-black/30 text-white border border-white/15 backdrop-blur-md">
                                 <i class="fa-solid fa-tv mr-1 text-cyan-300"></i>${sourceLabel}
                             </span>
-                            <i class="fa-solid fa-microphone-lines absolute -bottom-3 -right-2 text-7xl text-white/15"></i>
+                            <i class="fa-solid ${genre.icon} song-card-mark absolute -bottom-3 -right-2 text-7xl" aria-hidden="true"></i>
                         </div>
                         <div class="p-5 flex-1 flex flex-col">
                             <h4 class="font-display text-xl font-bold text-white mb-1 line-clamp-1">${escapeHtml(song.title)}</h4>
@@ -906,7 +1102,7 @@
             if (!song) return;
             selectedSongForQueue = song;
             document.getElementById('qm-song-title').textContent = song.title;
-            document.getElementById('qm-song-artist').textContent = `${song.artist} • ${song.style}`;
+            document.getElementById('qm-song-artist').textContent = `${song.artist} • ${genreForSong(song).name}`;
             document.getElementById('singer-name-input').value = '';
             document.getElementById('queue-modal').classList.remove('hidden');
             setTimeout(() => document.getElementById('singer-name-input').focus(), 100);
@@ -926,7 +1122,7 @@
                 singerName: singer,
                 songId: selectedSongForQueue.id,
                 songTitle: selectedSongForQueue.title,
-                songStyle: selectedSongForQueue.style,
+                songStyle: genreForSong(selectedSongForQueue).name,
                 status: 'waiting',
                 addedAt: new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })
             });
@@ -1015,7 +1211,7 @@
             isMuted = false;
 
             document.getElementById('player-title').textContent = song.title;
-            document.getElementById('player-style-badge').textContent = song.style;
+            document.getElementById('player-style-badge').textContent = genreForSong(song).name;
             document.getElementById('player-subtitle').textContent = singerName
                 ? `${song.artist} — A cantar: ${singerName}`
                 : song.artist;
@@ -1200,15 +1396,39 @@
             }
         }
         function closeAdminLogin() { document.getElementById('admin-login-modal').classList.add('hidden'); }
-        function handleAdminLogin(e) {
+        async function handleAdminLogin(e) {
             e.preventDefault();
-            if (document.getElementById('admin-password-input').value === ADMIN_PASSWORD) {
+            const form = e.currentTarget;
+            const input = document.getElementById('admin-password-input');
+            const error = document.getElementById('admin-login-error');
+            const buttons = form.querySelectorAll('button');
+            error.classList.add('hidden');
+            buttons.forEach(button => button.disabled = true);
+
+            try {
+                const response = await fetch('/api/admin-login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password: input.value }),
+                    signal: AbortSignal.timeout(10000),
+                });
+                if (response.status === 401) {
+                    error.textContent = 'Palavra-passe incorreta.';
+                    error.classList.remove('hidden');
+                    return;
+                }
+                if (response.status !== 204) throw new Error('Login indisponível');
+
                 isAdminAuthenticated = true;
+                input.value = '';
                 closeAdminLogin();
                 openAdminPanel();
                 showToast('Bem-vindo ao Painel Admin!');
-            } else {
-                document.getElementById('admin-login-error').classList.remove('hidden');
+            } catch {
+                error.textContent = 'Não foi possível verificar a palavra-passe. Tenta novamente.';
+                error.classList.remove('hidden');
+            } finally {
+                buttons.forEach(button => button.disabled = false);
             }
         }
         function openAdminPanel() {
@@ -1218,26 +1438,176 @@
         function closeAdminPanel() { document.getElementById('admin-panel-modal').classList.add('hidden'); }
         function switchAdminTab(tab) { currentAdminTab = tab; renderAdminPanel(); }
 
+        async function loadGenres() {
+            if (genreLoadState === 'loading') return;
+            genreLoadState = 'loading';
+            renderAdminGenres();
+            try {
+                const response = await fetch('/api/music-genres', { signal: AbortSignal.timeout(10000) });
+                if (!response.ok) throw new Error('Catálogo indisponível');
+                const list = await response.json();
+                for (const { id, name } of list) {
+                    if (typeof id !== 'string' || typeof name !== 'string') throw new Error('Catálogo inválido');
+                }
+                genres = new Map(list.map(({ id, name }) => [id, { ...(initialGenres.get(id) ?? ALL_GENRES), name }]));
+                genreLoadState = 'ready';
+                renderGenreControls();
+                renderAll();
+            } catch {
+                genreLoadState = 'error';
+            }
+            renderAdminGenres();
+        }
+
+        function renderAdminGenres() {
+            const ready = genreLoadState === 'ready';
+            const status = document.getElementById('admin-genres-status');
+            status.textContent = genreLoadState === 'error' ? 'Não foi possível carregar os estilos.'
+                : !ready ? 'A carregar estilos…' : genres.size === 0 ? 'Ainda não há estilos no catálogo.' : '';
+            status.classList.toggle('hidden', !status.textContent);
+            document.getElementById('admin-genres-retry').classList.toggle('hidden', genreLoadState !== 'error');
+            document.getElementById('genre-form-fields').disabled = !ready || savingGenre;
+
+            const list = document.getElementById('admin-genres-list');
+            list.innerHTML = ready ? [...genres].sort(([, a], [, b]) => a.name.localeCompare(b.name, 'pt-PT'))
+                .map(([id, genre]) => `
+                    <li class="flex flex-wrap items-center justify-between gap-2 py-3 first:mt-2">
+                        <span class="min-w-0 break-words text-sm font-semibold text-white">
+                            <i class="fa-solid ${genre.icon} genre-title-icon fa-fw mr-2" style="--genre-accent: ${genre.accent}" aria-hidden="true"></i>${escapeHtml(genre.name)}
+                        </span>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" data-genre-action="edit" data-genre-id="${escapeHtml(id)}" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-purple-500/35 text-xs font-semibold">Editar</button>
+                            <button type="button" data-genre-action="delete" data-genre-id="${escapeHtml(id)}" class="px-3 py-2 rounded-lg bg-red-500/15 hover:bg-red-500/35 text-red-200 text-xs font-semibold">Eliminar</button>
+                        </div>
+                    </li>`).join('') : '';
+        }
+
+        function showGenreError(message) {
+            const error = document.getElementById('genre-form-error');
+            error.textContent = message;
+            error.classList.toggle('hidden', !message);
+        }
+
+        function resetGenreForm() {
+            document.getElementById('genre-form').reset();
+            document.getElementById('genre-form-id').value = '';
+            document.getElementById('genre-form-title').textContent = 'Novo estilo';
+            document.getElementById('genre-submit').textContent = 'Criar estilo';
+            document.getElementById('genre-cancel').classList.add('hidden');
+            showGenreError('');
+        }
+
+        function handleGenreAction(event) {
+            const button = event.target.closest('[data-genre-action]');
+            if (!button || savingGenre) return;
+            const { genreAction, genreId } = button.dataset;
+            const genre = genres.get(genreId);
+            if (!genre) return;
+
+            if (genreAction === 'delete') {
+                if (window.confirm(`Eliminar «${genre.name}»? As músicas associadas ficam sem estilo.`)) {
+                    changeGenre('DELETE', genreId);
+                }
+                return;
+            }
+
+            document.getElementById('genre-form-id').value = genreId;
+            const input = document.getElementById('genre-form-name');
+            input.value = genre.name;
+            document.getElementById('genre-form-title').textContent = 'Editar estilo';
+            document.getElementById('genre-submit').textContent = 'Guardar alterações';
+            document.getElementById('genre-cancel').classList.remove('hidden');
+            showGenreError('');
+            input.focus();
+        }
+
+        function saveGenre(event) {
+            event.preventDefault();
+            const id = document.getElementById('genre-form-id').value;
+            const name = document.getElementById('genre-form-name').value.trim();
+            if (!name) {
+                showGenreError('Introduz um nome para o estilo.');
+                return;
+            }
+            changeGenre(id ? 'PATCH' : 'POST', id, name);
+        }
+
+        async function changeGenre(method, id, name) {
+            if (savingGenre || genreLoadState !== 'ready') return;
+            savingGenre = true;
+            document.getElementById('genre-form-fields').disabled = true;
+            showGenreError('');
+            const url = id ? `/api/music-genres?id=${encodeURIComponent(id)}` : '/api/music-genres';
+            try {
+                const response = await fetch(url, {
+                    method,
+                    ...(method === 'DELETE' ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) }),
+                    signal: AbortSignal.timeout(10000),
+                });
+                if (response.status === 401) {
+                    isAdminAuthenticated = false;
+                    closeAdminPanel();
+                    openAdminAccess();
+                    const loginError = document.getElementById('admin-login-error');
+                    loginError.textContent = 'A sessão terminou. Volta a iniciar sessão.';
+                    loginError.classList.remove('hidden');
+                    return;
+                }
+                if (!response.ok) {
+                    const error = await response.json().catch(() => null);
+                    if (response.status === 404) await loadGenres();
+                    showGenreError(error?.message || 'Não foi possível guardar a alteração.');
+                    return;
+                }
+
+                if (method === 'DELETE') {
+                    genres.delete(id);
+                    if (document.getElementById('genre-form-id').value === id) resetGenreForm();
+                } else {
+                    const saved = await response.json();
+                    genres.set(saved.id, { ...(initialGenres.get(saved.id) ?? ALL_GENRES), name: saved.name });
+                    resetGenreForm();
+                }
+                renderGenreControls();
+                renderAll();
+                showToast(method === 'POST' ? 'Estilo criado.' : method === 'PATCH' ? 'Estilo atualizado.' : 'Estilo eliminado.');
+            } catch {
+                showGenreError('Não foi possível guardar a alteração. Tenta novamente.');
+            } finally {
+                savingGenre = false;
+                document.getElementById('genre-form-fields').disabled = genreLoadState !== 'ready';
+            }
+        }
+
         function renderAdminPanel() {
             document.getElementById('admin-queue-count').textContent = queue.filter(q => q.status !== 'done').length;
             document.getElementById('admin-songs-count').textContent = songs.length;
 
             const isQueueTab = currentAdminTab === 'queue';
-            document.getElementById('admin-tab-queue').className = `px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 ${isQueueTab ? 'bg-purple-600 text-white shadow-lg' : 'bg-white/10 text-slate-200'}`;
-            document.getElementById('admin-tab-songs').className = `px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 ${!isQueueTab ? 'bg-purple-600 text-white shadow-lg' : 'bg-white/10 text-slate-200'}`;
-
-            document.getElementById('admin-section-queue').classList.toggle('hidden', !isQueueTab);
-            document.getElementById('admin-section-songs').classList.toggle('hidden', isQueueTab);
+            for (const tab of ['queue', 'songs', 'genres']) {
+                const active = currentAdminTab === tab;
+                const button = document.getElementById(`admin-tab-${tab}`);
+                button.className = `px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 ${active ? 'bg-purple-600 text-white shadow-lg' : 'bg-white/10 text-slate-200'}`;
+                button.setAttribute('aria-pressed', String(active));
+                document.getElementById(`admin-section-${tab}`).classList.toggle('hidden', !active);
+            }
             document.getElementById('clear-completed-btn').classList.toggle('hidden', !isQueueTab);
+            document.getElementById('admin-new-song').classList.toggle('hidden', currentAdminTab === 'genres');
+
+            if (currentAdminTab === 'genres') {
+                renderAdminGenres();
+                return;
+            }
 
             // Fila Admin
             const qContainer = document.getElementById('admin-section-queue');
             if (queue.length === 0) {
                 qContainer.innerHTML = `<div class="glass rounded-2xl p-10 text-center text-slate-300">Nenhum cantor na lista de espera.</div>`;
             } else {
-                const songIds = new Set(songs.map(s => s.id));
+                const songsById = new Map(songs.map(song => [song.id, song]));
                 qContainer.innerHTML = queue.map((item, idx) => {
-                    const missing = !songIds.has(item.songId);
+                    const song = songsById.get(item.songId);
+                    const missing = !song;
                     const isDone = item.status === 'done';
                     const isSinging = item.status === 'singing';
                     return `
@@ -1253,7 +1623,7 @@
                                     ${isDone ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-200 uppercase">Concluída</span>' : ''}
                                 </div>
                                 <div class="text-xs text-slate-300 truncate">
-                                    ${escapeHtml(item.songTitle)} • ${escapeHtml(item.songStyle)}
+                                    ${escapeHtml(item.songTitle)} • ${escapeHtml(song ? genreForSong(song).name : item.songStyle)}
                                     ${missing ? '<span class="text-red-300 ml-1">(Música apagada)</span>' : ''}
                                 </div>
                             </div>
@@ -1270,12 +1640,13 @@
             // Tabela Músicas
             const tbody = document.getElementById('admin-songs-table-body');
             tbody.innerHTML = songs.map(song => {
+                const genre = genreForSong(song);
                 const hasYt = Boolean(extractYouTubeId(song.videoUrl));
                 const sourceText = hasYt ? 'YouTube HD' : (song.videoUrl ? 'MP4 direto' : 'Palco Visual');
                 return `
                 <tr class="hover:bg-white/5 transition-colors">
                     <td class="p-4"><div class="font-bold text-white">${escapeHtml(song.title)}</div><div class="text-xs text-slate-300">${escapeHtml(song.artist)}</div></td>
-                    <td class="p-4"><span class="px-2.5 py-1 rounded-full text-xs font-semibold ${song.style === 'Disney Songs' ? 'bg-blue-500/25 text-blue-200' : 'bg-pink-500/25 text-pink-200'}">${escapeHtml(song.style)}</span></td>
+                    <td class="p-4"><span class="genre-badge px-2.5 py-1 rounded-full border text-xs font-semibold" style="--genre-accent: ${genre.accent}">${escapeHtml(genre.name)}</span></td>
                     <td class="p-4 text-xs text-cyan-200">${sourceText}</td>
                     <td class="p-4 text-right whitespace-nowrap space-x-1.5">
                         <button onclick="openSongFormModal('${song.id}')" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-purple-500/35 text-white text-xs font-semibold"><i class="fa-solid fa-pen mr-1"></i>Editar</button>
@@ -1312,6 +1683,7 @@
         // ================= CRUD MÚSICAS =================
         function openSongFormModal(songId = null) {
             const isEdit = Boolean(songId);
+            const styleSelect = document.getElementById('sf-style');
             document.getElementById('song-form-title').textContent = isEdit ? 'Editar Música' : 'Adicionar Nova Música';
             if (isEdit) {
                 const s = songs.find(x => x.id === songId);
@@ -1319,13 +1691,14 @@
                 document.getElementById('sf-id').value = s.id;
                 document.getElementById('sf-title').value = s.title;
                 document.getElementById('sf-artist').value = s.artist;
-                document.getElementById('sf-style').value = s.style;
+                const genreId = songGenreId(s);
+                styleSelect.value = genres.has(genreId) ? genreId : '';
                 document.getElementById('sf-video-url').value = s.videoUrl || '';
             } else {
                 document.getElementById('sf-id').value = '';
                 document.getElementById('sf-title').value = '';
                 document.getElementById('sf-artist').value = '';
-                document.getElementById('sf-style').value = 'POP';
+                styleSelect.value = genres.has('pop') ? 'pop' : '';
                 document.getElementById('sf-video-url').value = '';
             }
             document.getElementById('song-form-modal').classList.remove('hidden');
@@ -1340,7 +1713,7 @@
                 id: id || 'song-' + Date.now(),
                 title: document.getElementById('sf-title').value.trim(),
                 artist: document.getElementById('sf-artist').value.trim(),
-                style: document.getElementById('sf-style').value,
+                genreId: document.getElementById('sf-style').value,
                 videoUrl: document.getElementById('sf-video-url').value.trim()
             };
             if (id) {
