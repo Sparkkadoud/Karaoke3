@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="pt-PT" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MicOn — Karaoke Stage</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- YouTube IFrame Player API -->
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        stage: {
+                            950: '#090913',
+                            900: '#101020',
+                            800: '#191932',
+                        },
+                        neon: {
+                            purple: '#a855f7',
+                            pink: '#ec4899',
+                            blue: '#3b82f6',
+                            cyan: '#06b6d4',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0b0b18;
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Fundo animado suave e luminoso */
+        .bg-blobs {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .blob {
+            position: absolute;
+            border-radius: 9999px;
+            filter: blur(90px);
+            opacity: 0.32;
+            animation: floatBlob 18s ease-in-out infinite;
+        }
+        .blob-1 {
+            width: 460px;
+            height: 460px;
+            background: radial-gradient(circle, #a855f7, #6366f1);
+            top: -120px;
+            left: -100px;
+        }
+        .blob-2 {
+            width: 420px;
+            height: 420px;
+            background: radial-gradient(circle, #ec4899, #f43f5e);
+            top: 25%;
+            right: -120px;
+            animation-delay: -6s;
+        }
+        .blob-3 {
+            width: 380px;
+            height: 380px;
+            background: radial-gradient(circle, #06b6d4, #3b82f6);
+            bottom: -100px;
+            left: 30%;
+            animation-delay: -11s;
+        }
+        @keyframes floatBlob {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(35px, -30px) scale(1.08); }
+            66% { transform: translate(-25px, 25px) scale(0.95); }
+        }
+
+        /* Cartões glassmorphism limpos */
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .glass-strong {
+            background: rgba(15, 15, 30, 0.88);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .song-card {
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+        }
+        .song-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(236, 72, 153, 0.55);
+            box-shadow: 0 20px 40px -15px rgba(168, 85, 247, 0.35);
+        }
+
+        .neon-text-gradient {
+            background: linear-gradient(135deg, #c084fc 0%, #f472b6 50%, #38bdf8 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmerText 6s linear infinite;
+        }
+        @keyframes shimmerText {
+            to { background-position: 200% center; }
+        }
+
+        .btn-primary-gradient {
+            background: linear-gradient(135deg, #9333ea 0%, #ec4899 55%, #3b82f6 100%);
+            background-size: 180% auto;
+            transition: all 0.25s ease;
+        }
+        .btn-primary-gradient:hover {
+            background-position: right center;
+            transform: translateY(-1px) scale(1.02);
+            box-shadow: 0 10px 25px -5px rgba(236, 72, 153, 0.5);
+        }
+        .btn-primary-gradient:active {
+            transform: scale(0.98);
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up {
+            animation: fadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.94); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .animate-modal-pop {
+            animation: modalPop 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        /* Equalizador para vídeos sem URL */
+        @keyframes eqBar {
+            0%, 100% { height: 22%; }
+            50% { height: 100%; }
+        }
+        .eq-bar {
+            animation: eqBar 1.1s ease-in-out infinite;
+        }
+
+        /* Container YouTube edge-to-edge sem overlays visíveis */
+        .yt-clean-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #000;
+        }
+        .yt-clean-wrapper iframe {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+            pointer-events: none; /* Mantém controlos apenas na barra externa */
+        }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0b0b18; }
+        ::-webkit-scrollbar-thumb { background: #3b2a66; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #ec4899; }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-neon-pink selection:text-white flex flex-col">
+
+    <!-- Fundo Animado -->
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- ======================= CABEÇALHO ======================= -->
+    <header class="sticky top-0 z-40 glass-strong border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between py-3 gap-4">
+                <!-- Logótipo MicOn -->
+                <a href="#" onclick="setFilter('ALL'); return false;" class="flex items-center gap-3 group shrink-0">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-500 via-pink-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-pink-500/30 group-hover:rotate-6 group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-microphone-lines text-white text-xl"></i>
+                    </div>
+                    <div class="leading-tight">
+                        <h1 class="font-display text-2xl font-black tracking-tight neon-text-gradient">MicOn</h1>
+                        <p class="text-[11px] uppercase tracking-widest text-slate-300 font-medium">Karaoke Stage</p>
+                    </div>
+                </a>
+
+                <!-- Menus Desktop -->
+                <nav class="hidden md:flex items-center gap-2">
+                    <button onclick="setFilter('ALL')" id="nav-all"
+                        class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-music text-xs"></i>
+                        Todas as Músicas
+                    </button>
+
+                    <div class="relative" id="styles-dropdown-wrapper">
+                        <button onclick="toggleStylesDropdown()" id="nav-styles"
+                            class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-layer-group text-xs"></i>
+                            Estilos
+                            <i class="fa-solid fa-chevron-down text-[10px] transition-transform" id="styles-chevron"></i>
+                        </button>
+                        <div id="styles-dropdown"
+                            class="hidden absolute left-0 mt-2 w-56 rounded-2xl glass-strong border border-white/15 shadow-2xl p-2 z-50 animate-modal-pop">
+                            <button onclick="setFilter('Disney Songs'); toggleStylesDropdown(false);"
+                                class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-100 hover:bg-blue-500/25 flex items-center gap-3 transition-colors">
+                                <span class="w-8 h-8 rounded-lg bg-blue-500/25 text-blue-300 flex items-center justify-center">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                </span>
+                                <div>
+                                    <div class="font-semibold">Disney Songs</div>
+                                    <div class="text-[11px] text-slate-300">Clássicos mágicos</div>
+                                </div>
+                            </button>
+                            <button onclick="setFilter('POP'); toggleStylesDropdown(false);"
+                                class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-100 hover:bg-pink-500/25 flex items-center gap-3 transition-colors mt-1">
+                                <span class="w-8 h-8 rounded-lg bg-pink-500/25 text-pink-300 flex items-center justify-center">
+                                    <i class="fa-solid fa-fire"></i>
+                                </span>
+                                <div>
+                                    <div class="font-semibold">POP</div>
+                                    <div class="text-[11px] text-slate-300">Êxitos atuais</div>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                </nav>
+
+                <!-- Ações Direita -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button onclick="openQueueDrawer()"
+                        class="relative px-3 sm:px-4 py-2 rounded-xl glass hover:bg-white/15 text-sm font-semibold text-white flex items-center gap-2 transition-all">
+                        <i class="fa-solid fa-list-ol text-cyan-300"></i>
+                        <span class="hidden sm:inline">Lista de Espera</span>
+                        <span id="queue-badge"
+                            class="min-w-[20px] h-5 px-1.5 rounded-full bg-pink-500 text-white text-[11px] font-bold flex items-center justify-center shadow">
+                            0
+                        </span>
+                    </button>
+
+                    <button onclick="openAdminAccess()"
+                        class="px-3 sm:px-4 py-2 rounded-xl bg-white/10 hover:bg-purple-500/35 border border-purple-400/30 text-sm font-semibold text-white flex items-center gap-2 transition-all">
+                        <i class="fa-solid fa-shield-halved text-purple-300"></i>
+                        <span class="hidden sm:inline">Painel Admin</span>
+                    </button>
+
+                    <!-- Botão Mobile -->
+                    <button onclick="toggleMobileMenu()" id="mobile-menu-btn"
+                        class="md:hidden w-10 h-10 rounded-xl glass flex items-center justify-center text-white"
+                        aria-label="Abrir menu">
+                        <i class="fa-solid fa-bars text-lg" id="mobile-menu-icon"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Menu Mobile -->
+            <div id="mobile-menu" class="hidden md:hidden pb-4 pt-2 border-t border-white/10 space-y-2 animate-fade-up">
+                <button onclick="setFilter('ALL'); toggleMobileMenu(false);" id="mob-all"
+                    class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2.5">
+                    <i class="fa-solid fa-music w-4"></i> Todas as Músicas
+                </button>
+                <div class="px-4 pt-2 pb-1 text-[10px] uppercase tracking-widest text-slate-400 font-bold">Estilos</div>
+                <button onclick="setFilter('Disney Songs'); toggleMobileMenu(false);" id="mob-disney"
+                    class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2.5">
+                    <i class="fa-solid fa-wand-magic-sparkles w-4 text-blue-300"></i> Disney Songs
+                </button>
+                <button onclick="setFilter('POP'); toggleMobileMenu(false);" id="mob-pop"
+                    class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2.5">
+                    <i class="fa-solid fa-fire w-4 text-pink-300"></i> POP
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ======================= CONTEÚDO PRINCIPAL ======================= -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-16 flex-1 w-full">
+        <!-- Hero Limpo & Vibrante -->
+        <section class="mb-10 animate-fade-up">
+            <div class="glass rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+                <div class="relative z-10 max-w-3xl">
+                    <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-white/15 text-pink-200 text-xs font-semibold mb-4">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        Palco aberto • Vídeo em máxima resolução
+                    </span>
+                    <h2 class="font-display text-3xl sm:text-5xl font-black tracking-tight mb-3 text-white">
+                        Escolhe a tua música e <span class="neon-text-gradient">brilha no palco</span>.
+                    </h2>
+                    <p class="text-slate-200/90 text-sm sm:text-base mb-6">
+                        Pesquisa pelo título ou artista, entra na lista de espera ou carrega em <strong>Cantar Agora</strong>.
+                    </p>
+
+                    <div class="relative max-w-2xl">
+                        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 text-lg"></i>
+                        <input
+                            type="text"
+                            id="search-input"
+                            oninput="handleSearch(this.value)"
+                            placeholder="Pesquisar por música ou artista..."
+                            class="w-full pl-12 pr-12 py-4 rounded-2xl bg-white/10 border border-white/20 focus:border-pink-400 focus:ring-2 focus:ring-pink-500/30 outline-none text-white placeholder-slate-300 text-sm sm:text-base transition-all shadow-inner"
+                        />
+                        <button id="clear-search-btn" onclick="clearSearch()"
+                            class="hidden absolute right-4 top-1/2 -translate-y-1/2 text-slate-300 hover:text-white transition-colors">
+                            <i class="fa-solid fa-circle-xmark text-lg"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cabeçalho da Lista -->
+        <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+                <h3 id="current-category-title" class="font-display text-2xl font-bold text-white flex items-center gap-2.5">
+                    Todas as Músicas
+                </h3>
+                <p id="songs-count-label" class="text-sm text-slate-300 mt-0.5">A carregar catálogo...</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="setFilter('ALL')" id="pill-all" class="px-4 py-1.5 rounded-full text-xs font-semibold transition-all border">Todas</button>
+                <button onclick="setFilter('Disney Songs')" id="pill-disney" class="px-4 py-1.5 rounded-full text-xs font-semibold transition-all border">Disney Songs</button>
+                <button onclick="setFilter('POP')" id="pill-pop" class="px-4 py-1.5 rounded-full text-xs font-semibold transition-all border">POP</button>
+            </div>
+        </section>
+
+        <!-- Grelha de Músicas -->
+        <section id="songs-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></section>
+
+        <!-- Estado Vazio -->
+        <section id="empty-state" class="hidden glass rounded-3xl p-12 text-center animate-fade-up">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-purple-500/20 text-purple-200 flex items-center justify-center text-2xl">
+                <i class="fa-solid fa-magnifying-glass-minus"></i>
+            </div>
+            <h4 class="font-display text-xl font-bold text-white mb-1">Nenhuma música encontrada</h4>
+            <p class="text-slate-300 text-sm mb-5">Tenta outro termo de pesquisa ou muda de estilo.</p>
+            <button onclick="resetFilters()" class="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-sm font-semibold transition-colors">
+                Ver todas as músicas
+            </button>
+        </section>
+    </main>
+
+    <footer class="border-t border-white/10 py-5 px-4 sm:px-6 lg:px-8 text-xs text-slate-400">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <span>© 2026 <strong class="text-white">MicOn</strong> — Plataforma de Karaoke</span>
+            <span>Experiência limpa e em alta definição</span>
+        </div>
+    </footer>
+
+    <!-- ======================= MODAL: ADICIONAR À LISTA DE ESPERA ======================= -->
+    <div id="queue-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
+        <div class="glass-strong rounded-3xl max-w-md w-full p-6 border border-white/15 shadow-2xl animate-modal-pop">
+            <div class="flex items-start justify-between mb-4">
+                <div>
+                    <h3 class="font-display text-xl font-bold text-white">Quero Cantar!</h3>
+                    <p class="text-xs text-slate-300 mt-0.5">Insere o teu nome para entrares na lista de espera.</p>
+                </div>
+                <button onclick="closeQueueModal()" class="text-slate-300 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-white/10 border border-white/10 mb-5 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-music text-white"></i>
+                </div>
+                <div class="min-w-0">
+                    <div id="qm-song-title" class="font-bold text-white text-sm truncate">Título</div>
+                    <div id="qm-song-artist" class="text-xs text-slate-300 truncate">Artista</div>
+                </div>
+            </div>
+            <form onsubmit="confirmAddToQueue(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-200 mb-1.5 uppercase tracking-wider">O teu nome</label>
+                    <input type="text" id="singer-name-input" required maxlength="40"
+                        placeholder="Ex: Maria, João, Beatriz..."
+                        class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 focus:border-pink-400 focus:ring-2 focus:ring-pink-500/30 outline-none text-white placeholder-slate-400 text-sm">
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeQueueModal()"
+                        class="flex-1 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition-colors">
+                        Cancelar
+                    </button>
+                    <button type="submit"
+                        class="flex-1 py-3 rounded-xl btn-primary-gradient text-white text-sm font-bold shadow-lg">
+                        <i class="fa-solid fa-check mr-1.5"></i>Confirmar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ======================= DRAWER: LISTA DE ESPERA ======================= -->
+    <div id="queue-drawer-backdrop" onclick="closeQueueDrawer()" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm"></div>
+    <aside id="queue-drawer"
+        class="fixed top-0 right-0 z-50 h-full w-full max-w-md glass-strong border-l border-white/15 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="p-5 border-b border-white/10 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center">
+                    <i class="fa-solid fa-list-ol"></i>
+                </div>
+                <div>
+                    <h3 class="font-display text-lg font-bold text-white">Lista de Espera</h3>
+                    <p class="text-xs text-slate-300">Ordem dos próximos cantores</p>
+                </div>
+            </div>
+            <button onclick="closeQueueDrawer()" class="w-9 h-9 rounded-xl hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+        <div id="public-queue-list" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+    </aside>
+
+    <!-- ======================= PLAYER DE VÍDEO (BRILHO TOTAL, SEM OVERLAYS) ======================= -->
+    <div id="player-modal" class="hidden fixed inset-0 z-50 bg-black flex flex-col">
+        <!-- Palco do Vídeo 100% Limpo e Sem Escurecimento -->
+        <div id="player-stage" class="relative flex-1 w-full bg-black flex items-center justify-center overflow-hidden">
+            <!-- Container do Vídeo (YouTube / MP4) -->
+            <div id="player-media-container" class="w-full h-full flex items-center justify-center bg-black"></div>
+
+            <!-- Equalizador apenas quando não há URL de vídeo -->
+            <div id="stage-visualizer" class="hidden flex items-end gap-2.5 h-32 sm:h-44">
+                <div class="w-3.5 sm:w-5 bg-purple-400 rounded-full eq-bar" style="animation-delay: 0.0s"></div>
+                <div class="w-3.5 sm:w-5 bg-pink-500 rounded-full eq-bar" style="animation-delay: 0.2s"></div>
+                <div class="w-3.5 sm:w-5 bg-blue-400 rounded-full eq-bar" style="animation-delay: 0.4s"></div>
+                <div class="w-3.5 sm:w-5 bg-cyan-400 rounded-full eq-bar" style="animation-delay: 0.1s"></div>
+                <div class="w-3.5 sm:w-5 bg-purple-500 rounded-full eq-bar" style="animation-delay: 0.35s"></div>
+                <div class="w-3.5 sm:w-5 bg-pink-400 rounded-full eq-bar" style="animation-delay: 0.5s"></div>
+                <div class="w-3.5 sm:w-5 bg-indigo-400 rounded-full eq-bar" style="animation-delay: 0.15s"></div>
+            </div>
+        </div>
+
+        <!-- Barra de Controlos Externa (fora do vídeo para nunca tapar a imagem) -->
+        <div class="bg-[#0d0d1a] border-t border-white/10 px-4 sm:px-6 py-3 shrink-0">
+            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+                <!-- Info da Música -->
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-microphone-lines text-white text-sm"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h3 id="player-title" class="font-display font-bold text-white text-sm sm:text-base truncate">Título</h3>
+                            <span id="player-style-badge" class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-white/10 text-pink-200">POP</span>
+                        </div>
+                        <p id="player-subtitle" class="text-xs text-slate-300 truncate">Artista</p>
+                    </div>
+                </div>
+
+                <!-- Controlos de Reprodução -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button onclick="restartPlayer()"
+                        class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors"
+                        title="Recomeçar">
+                        <i class="fa-solid fa-rotate-left text-sm"></i>
+                    </button>
+
+                    <button onclick="togglePlayPause()" id="player-play-btn"
+                        class="w-11 h-11 rounded-full btn-primary-gradient text-white flex items-center justify-center text-base shadow-lg"
+                        title="Reproduzir / Pausar">
+                        <i class="fa-solid fa-pause"></i>
+                    </button>
+
+                    <button onclick="toggleMute()" id="player-mute-btn"
+                        class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors"
+                        title="Silenciar / Ativar Som">
+                        <i class="fa-solid fa-volume-high text-sm"></i>
+                    </button>
+
+                    <input type="range" id="player-volume" min="0" max="100" value="100"
+                        oninput="setVolume(this.value)"
+                        class="hidden sm:block w-20 h-1.5 bg-white/20 rounded-lg appearance-none cursor-pointer accent-pink-500"
+                        title="Volume">
+
+                    <button onclick="toggleFullscreen()" id="player-fs-btn"
+                        class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors"
+                        title="Ecrã Inteiro">
+                        <i class="fa-solid fa-expand text-sm"></i>
+                    </button>
+
+                    <button onclick="closePlayer()"
+                        class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-red-500/35 hover:text-red-100 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-colors ml-1">
+                        <i class="fa-solid fa-xmark"></i>
+                        <span class="hidden sm:inline">Fechar</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================= MODAL: LOGIN ADMIN ======================= -->
+    <div id="admin-login-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="glass-strong rounded-3xl max-w-sm w-full p-6 border border-white/15 shadow-2xl animate-modal-pop">
+            <div class="text-center mb-5">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-purple-500/25 border border-purple-400/35 text-purple-200 flex items-center justify-center text-2xl mb-3">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h3 class="font-display text-xl font-bold text-white">Acesso Restrito</h3>
+                <p class="text-xs text-slate-300 mt-1">Introduz a palavra-passe de Administrador.</p>
+            </div>
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                <div>
+                    <input type="password" id="admin-password-input" required placeholder="Palavra-passe"
+                        class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 focus:border-purple-400 outline-none text-white text-center tracking-widest text-sm">
+                    <p id="admin-login-error" class="hidden text-xs text-red-400 text-center mt-2">Palavra-passe incorreta.</p>
+                </div>
+                <div class="flex gap-2.5 pt-1">
+                    <button type="button" onclick="closeAdminLogin()"
+                        class="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold">Cancelar</button>
+                    <button type="submit"
+                        class="flex-1 py-2.5 rounded-xl btn-primary-gradient text-white text-sm font-bold">Entrar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ======================= PAINEL ADMIN ======================= -->
+    <div id="admin-panel-modal" class="hidden fixed inset-0 z-50 bg-stage-950/95 backdrop-blur-md overflow-y-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/10">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center shadow-lg">
+                        <i class="fa-solid fa-sliders text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-display text-2xl font-bold text-white">Painel Admin — MicOn</h2>
+                        <p class="text-xs text-slate-300">Gere o catálogo de músicas e a lista de espera</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="openSongFormModal()"
+                        class="px-4 py-2.5 rounded-xl btn-primary-gradient text-white text-sm font-bold flex items-center gap-2 shadow-lg">
+                        <i class="fa-solid fa-plus"></i> Nova Música
+                    </button>
+                    <button onclick="closeAdminPanel()"
+                        class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold flex items-center gap-2">
+                        <i class="fa-solid fa-arrow-left"></i> Voltar ao Site
+                    </button>
+                </div>
+            </div>
+
+            <!-- Abas Admin -->
+            <div class="flex flex-wrap items-center justify-between gap-3 my-6">
+                <div class="flex items-center gap-2">
+                    <button onclick="switchAdminTab('queue')" id="admin-tab-queue"
+                        class="px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-list-ol"></i> Lista de Espera (<span id="admin-queue-count">0</span>)
+                    </button>
+                    <button onclick="switchAdminTab('songs')" id="admin-tab-songs"
+                        class="px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-compact-disc"></i> Catálogo (<span id="admin-songs-count">0</span>)
+                    </button>
+                </div>
+                <button onclick="clearCompletedQueue()" id="clear-completed-btn"
+                    class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-red-500/25 text-slate-200 hover:text-red-100 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                    <i class="fa-solid fa-broom"></i> Limpar concluídas
+                </button>
+            </div>
+
+            <div id="admin-section-queue" class="space-y-3"></div>
+
+            <div id="admin-section-songs" class="hidden overflow-x-auto glass rounded-2xl border border-white/10">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-white/10 text-[11px] uppercase tracking-wider text-slate-300 bg-white/5">
+                            <th class="p-4">Música / Artista</th>
+                            <th class="p-4">Estilo</th>
+                            <th class="p-4">Fonte de Vídeo</th>
+                            <th class="p-4 text-right">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-songs-table-body" class="divide-y divide-white/5 text-sm"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================= MODAL: CRIAR / EDITAR MÚSICA (SEM LEGENDAS) ======================= -->
+    <div id="song-form-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm overflow-y-auto">
+        <div class="glass-strong rounded-3xl max-w-lg w-full p-6 border border-white/15 shadow-2xl my-8 animate-modal-pop">
+            <div class="flex items-center justify-between mb-5">
+                <h3 id="song-form-title" class="font-display text-xl font-bold text-white">Adicionar Nova Música</h3>
+                <button onclick="closeSongFormModal()" class="text-slate-300 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form onsubmit="saveSongForm(event)" class="space-y-4">
+                <input type="hidden" id="sf-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-200 mb-1">Título da Música *</label>
+                    <input type="text" id="sf-title" required placeholder="Ex: Let It Go (Karaoke)"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 focus:border-purple-400 outline-none text-white placeholder-slate-400 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-200 mb-1">Artista *</label>
+                    <input type="text" id="sf-artist" required placeholder="Ex: Idina Menzel"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 focus:border-purple-400 outline-none text-white placeholder-slate-400 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-200 mb-1">Estilo *</label>
+                    <select id="sf-style" required
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-stage-900 border border-white/20 focus:border-purple-400 outline-none text-white text-sm">
+                        <option value="Disney Songs">Disney Songs</option>
+                        <option value="POP">POP</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-200 mb-1">
+                        URL do Vídeo (YouTube ou MP4 direto)
+                    </label>
+                    <input type="url" id="sf-video-url" placeholder="https://www.youtube.com/watch?v=... ou https://exemplo.com/video.mp4"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 focus:border-purple-400 outline-none text-white placeholder-slate-400 text-sm">
+                    <p class="text-[11px] text-slate-400 mt-1">Usa vídeos de karaoke já com a letra integrada para máxima nitidez.</p>
+                </div>
+
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeSongFormModal()"
+                        class="flex-1 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold">Cancelar</button>
+                    <button type="submit"
+                        class="flex-1 py-3 rounded-xl btn-primary-gradient text-white text-sm font-bold shadow-lg">
+                        <i class="fa-solid fa-floppy-disk mr-1.5"></i>Guardar Música
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ======================= TOAST ======================= -->
+    <div id="toast" class="fixed bottom-6 right-6 z-[70] hidden">
+        <div class="glass-strong border border-pink-400/40 text-white px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 text-sm font-medium animate-fade-up">
+            <i class="fa-solid fa-circle-check text-pink-400 text-lg"></i>
+            <span id="toast-message">Ação concluída</span>
+        </div>
+    </div>
+
+    <!-- ======================= LÓGICA JAVASCRIPT ======================= -->
+    <script>
+        const STORAGE_SONGS_KEY = 'micon_songs_v3';
+        const STORAGE_QUEUE_KEY = 'micon_queue_v3';
+        const ADMIN_PASSWORD = 'admin123';
+
+        // Músicas de exemplo pré-carregadas
+        const DEFAULT_SONGS = [
+            {
+                id: 'song-1',
+                title: 'Let It Go (Karaoke)',
+                artist: 'Frozen • Idina Menzel',
+                style: 'Disney Songs',
+                videoUrl: 'https://www.youtube.com/watch?v=L0MK7qz13bU'
+            },
+            {
+                id: 'song-2',
+                title: 'A Whole New World (Karaoke)',
+                artist: 'Aladdin',
+                style: 'Disney Songs',
+                videoUrl: ''
+            },
+            {
+                id: 'song-3',
+                title: 'Blinding Lights (Karaoke)',
+                artist: 'The Weeknd',
+                style: 'POP',
+                videoUrl: ''
+            },
+            {
+                id: 'song-4',
+                title: 'Levitating (Karaoke)',
+                artist: 'Dua Lipa',
+                style: 'POP',
+                videoUrl: ''
+            }
+        ];
+
+        // Estado global
+        let songs = [];
+        let queue = [];
+        let currentFilter = 'ALL';
+        let searchQuery = '';
+        let selectedSongForQueue = null;
+        let isAdminAuthenticated = false;
+        let currentAdminTab = 'queue';
+
+        // Estado do Player
+        let activePlayerSong = null;
+        let isPlaying = false;
+        let isMuted = false;
+        let playerSourceType = 'stage'; // 'youtube' | 'mp4' | 'stage'
+        let activeVideoEl = null;
+        let ytPlayer = null;
+        let ytApiReady = false;
+
+        // Callback global da YouTube IFrame API
+        window.onYouTubeIframeAPIReady = function () {
+            ytApiReady = true;
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            renderAll();
+
+            document.addEventListener('click', (e) => {
+                const wrapper = document.getElementById('styles-dropdown-wrapper');
+                if (wrapper && !wrapper.contains(e.target)) {
+                    toggleStylesDropdown(false);
+                }
+            });
+
+            document.addEventListener('fullscreenchange', () => {
+                const fsBtn = document.getElementById('player-fs-btn');
+                fsBtn.innerHTML = document.fullscreenElement
+                    ? '<i class="fa-solid fa-compress text-sm"></i>'
+                    : '<i class="fa-solid fa-expand text-sm"></i>';
+            });
+        });
+
+        function loadData() {
+            try {
+                const savedSongs = localStorage.getItem(STORAGE_SONGS_KEY);
+                songs = savedSongs ? JSON.parse(savedSongs) : [...DEFAULT_SONGS];
+                if (!Array.isArray(songs) || songs.length === 0) songs = [...DEFAULT_SONGS];
+                if (!savedSongs) saveSongs();
+
+                const savedQueue = localStorage.getItem(STORAGE_QUEUE_KEY);
+                queue = savedQueue ? JSON.parse(savedQueue) : [];
+                if (!Array.isArray(queue)) queue = [];
+
+                queue = queue.map(q => ({ ...q, status: q.status || 'waiting' }));
+            } catch (e) {
+                songs = [...DEFAULT_SONGS];
+                queue = [];
+            }
+        }
+
+        function saveSongs() {
+            try { localStorage.setItem(STORAGE_SONGS_KEY, JSON.stringify(songs)); } catch (e) {}
+        }
+
+        function saveQueue() {
+            try { localStorage.setItem(STORAGE_QUEUE_KEY, JSON.stringify(queue)); } catch (e) {}
+        }
+
+        function renderAll() {
+            updateNavStyles();
+            renderSongsGrid();
+            renderPublicQueue();
+            updateQueueBadge();
+            if (!document.getElementById('admin-panel-modal').classList.contains('hidden')) {
+                renderAdminPanel();
+            }
+        }
+
+        // ================= NAVEGAÇÃO & FILTROS =================
+        function toggleStylesDropdown(forceState) {
+            const dd = document.getElementById('styles-dropdown');
+            const chevron = document.getElementById('styles-chevron');
+            const shouldShow = typeof forceState === 'boolean' ? forceState : dd.classList.contains('hidden');
+            dd.classList.toggle('hidden', !shouldShow);
+            chevron.classList.toggle('rotate-180', shouldShow);
+        }
+
+        function toggleMobileMenu(forceState) {
+            const menu = document.getElementById('mobile-menu');
+            const icon = document.getElementById('mobile-menu-icon');
+            const shouldShow = typeof forceState === 'boolean' ? forceState : menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', !shouldShow);
+            icon.className = shouldShow ? 'fa-solid fa-xmark text-lg' : 'fa-solid fa-bars text-lg';
+        }
+
+        function setFilter(filter) {
+            currentFilter = filter;
+            renderAll();
+        }
+
+        function handleSearch(val) {
+            searchQuery = val.trim().toLowerCase();
+            document.getElementById('clear-search-btn').classList.toggle('hidden', !searchQuery);
+            renderSongsGrid();
+        }
+
+        function clearSearch() {
+            document.getElementById('search-input').value = '';
+            handleSearch('');
+        }
+
+        function resetFilters() {
+            currentFilter = 'ALL';
+            clearSearch();
+            renderAll();
+        }
+
+        function updateNavStyles() {
+            const activeNav = 'bg-purple-500/35 text-white border border-purple-400/50';
+            const inactiveNav = 'text-slate-200 hover:bg-white/10 hover:text-white border border-transparent';
+
+            document.getElementById('nav-all').className = `nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 ${currentFilter === 'ALL' ? activeNav : inactiveNav}`;
+            document.getElementById('nav-styles').className = `nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 ${currentFilter !== 'ALL' ? activeNav : inactiveNav}`;
+
+            const mobBase = 'w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2.5';
+            document.getElementById('mob-all').className = `${mobBase} ${currentFilter === 'ALL' ? 'bg-purple-500/35 text-white' : 'text-slate-200 hover:bg-white/10'}`;
+            document.getElementById('mob-disney').className = `${mobBase} ${currentFilter === 'Disney Songs' ? 'bg-blue-500/35 text-white' : 'text-slate-200 hover:bg-white/10'}`;
+            document.getElementById('mob-pop').className = `${mobBase} ${currentFilter === 'POP' ? 'bg-pink-500/35 text-white' : 'text-slate-200 hover:bg-white/10'}`;
+
+            const setPill = (id, isActive, cls) => {
+                document.getElementById(id).className = `px-4 py-1.5 rounded-full text-xs font-semibold transition-all border ${
+                    isActive ? cls : 'bg-white/5 border-white/15 text-slate-200 hover:bg-white/15'
+                }`;
+            };
+            setPill('pill-all', currentFilter === 'ALL', 'bg-purple-500/35 border-purple-300 text-white');
+            setPill('pill-disney', currentFilter === 'Disney Songs', 'bg-blue-500/35 border-blue-300 text-white');
+            setPill('pill-pop', currentFilter === 'POP', 'bg-pink-500/35 border-pink-300 text-white');
+
+            const titleEl = document.getElementById('current-category-title');
+            if (currentFilter === 'ALL') titleEl.innerHTML = `<i class="fa-solid fa-music text-purple-300"></i> Todas as Músicas`;
+            else if (currentFilter === 'Disney Songs') titleEl.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles text-blue-300"></i> Disney Songs`;
+            else titleEl.innerHTML = `<i class="fa-solid fa-fire text-pink-300"></i> POP`;
+        }
+
+        // ================= CATÁLOGO =================
+        function renderSongsGrid() {
+            const grid = document.getElementById('songs-grid');
+            const emptyState = document.getElementById('empty-state');
+            const countLabel = document.getElementById('songs-count-label');
+
+            const filtered = songs.filter(s => {
+                const matchesStyle = currentFilter === 'ALL' || s.style.toLowerCase() === currentFilter.toLowerCase();
+                const matchesSearch = !searchQuery ||
+                    s.title.toLowerCase().includes(searchQuery) ||
+                    s.artist.toLowerCase().includes(searchQuery);
+                return matchesStyle && matchesSearch;
+            });
+
+            countLabel.textContent = `${filtered.length} ${filtered.length === 1 ? 'música disponível' : 'músicas disponíveis'}`;
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = filtered.map((song, i) => {
+                const isDisney = song.style === 'Disney Songs';
+                const badgeStyle = isDisney ? 'bg-blue-500/25 text-blue-200 border-blue-300/30' : 'bg-pink-500/25 text-pink-200 border-pink-300/30';
+                const accentGrad = isDisney ? 'from-blue-500/40 via-indigo-500/25 to-purple-600/30' : 'from-pink-500/40 via-fuchsia-500/25 to-purple-600/30';
+                const iconClass = isDisney ? 'fa-wand-magic-sparkles text-blue-200' : 'fa-fire text-pink-200';
+                const hasYt = Boolean(extractYouTubeId(song.videoUrl));
+                const sourceLabel = hasYt ? 'YouTube HD' : (song.videoUrl ? 'Vídeo MP4' : 'Palco Visual');
+
+                return `
+                    <article class="song-card glass rounded-3xl overflow-hidden flex flex-col animate-fade-up" style="animation-delay: ${Math.min(i * 40, 280)}ms">
+                        <div class="h-32 bg-gradient-to-br ${accentGrad} p-5 flex items-start justify-between relative overflow-hidden">
+                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${badgeStyle} backdrop-blur-md">
+                                <i class="fa-solid ${iconClass} mr-1"></i>${escapeHtml(song.style)}
+                            </span>
+                            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-black/30 text-white border border-white/15 backdrop-blur-md">
+                                <i class="fa-solid fa-tv mr-1 text-cyan-300"></i>${sourceLabel}
+                            </span>
+                            <i class="fa-solid fa-microphone-lines absolute -bottom-3 -right-2 text-7xl text-white/15"></i>
+                        </div>
+                        <div class="p-5 flex-1 flex flex-col">
+                            <h4 class="font-display text-xl font-bold text-white mb-1 line-clamp-1">${escapeHtml(song.title)}</h4>
+                            <p class="text-sm text-slate-300 mb-6 line-clamp-1">${escapeHtml(song.artist)}</p>
+
+                            <div class="grid grid-cols-2 gap-2.5 mt-auto">
+                                <button onclick="openQueueModal('${song.id}')"
+                                    class="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all">
+                                    <i class="fa-solid fa-plus text-cyan-300"></i> Quero Cantar
+                                </button>
+                                <button onclick="openPlayer('${song.id}')"
+                                    class="py-2.5 px-3 rounded-xl btn-primary-gradient text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 shadow-lg">
+                                    <i class="fa-solid fa-play"></i> Cantar Agora
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // ================= LISTA DE ESPERA =================
+        function openQueueModal(songId) {
+            const song = songs.find(s => s.id === songId);
+            if (!song) return;
+            selectedSongForQueue = song;
+            document.getElementById('qm-song-title').textContent = song.title;
+            document.getElementById('qm-song-artist').textContent = `${song.artist} • ${song.style}`;
+            document.getElementById('singer-name-input').value = '';
+            document.getElementById('queue-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('singer-name-input').focus(), 100);
+        }
+
+        function closeQueueModal() {
+            document.getElementById('queue-modal').classList.add('hidden');
+            selectedSongForQueue = null;
+        }
+
+        function confirmAddToQueue(e) {
+            e.preventDefault();
+            const singer = document.getElementById('singer-name-input').value.trim();
+            if (!singer || !selectedSongForQueue) return;
+            queue.push({
+                queueId: 'q-' + Date.now(),
+                singerName: singer,
+                songId: selectedSongForQueue.id,
+                songTitle: selectedSongForQueue.title,
+                songStyle: selectedSongForQueue.style,
+                status: 'waiting',
+                addedAt: new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })
+            });
+            saveQueue();
+            closeQueueModal();
+            renderAll();
+            showToast(`${singer} adicionado à lista de espera!`);
+        }
+
+        function openQueueDrawer() {
+            renderPublicQueue();
+            document.getElementById('queue-drawer-backdrop').classList.remove('hidden');
+            document.getElementById('queue-drawer').classList.remove('translate-x-full');
+        }
+
+        function closeQueueDrawer() {
+            document.getElementById('queue-drawer-backdrop').classList.add('hidden');
+            document.getElementById('queue-drawer').classList.add('translate-x-full');
+        }
+
+        function updateQueueBadge() {
+            const activeCount = queue.filter(q => q.status !== 'done').length;
+            document.getElementById('queue-badge').textContent = activeCount;
+        }
+
+        function renderPublicQueue() {
+            const container = document.getElementById('public-queue-list');
+            const activeList = queue.filter(q => q.status !== 'done');
+            if (activeList.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 text-slate-300">
+                        <i class="fa-solid fa-microphone-slash text-3xl mb-3 text-slate-500"></i>
+                        <p class="text-sm font-medium text-white">A lista está vazia</p>
+                        <p class="text-xs mt-1 text-slate-300">Escolhe uma música e clica em "Quero Cantar".</p>
+                    </div>`;
+                return;
+            }
+            container.innerHTML = activeList.map((item, idx) => `
+                <div class="p-3.5 rounded-2xl ${item.status === 'singing' ? 'bg-pink-500/20 border-pink-400/50' : 'bg-white/10 border-white/10'} border flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-xl ${item.status === 'singing' ? 'bg-pink-500 text-white' : 'bg-white/15 text-white'} font-bold text-xs flex items-center justify-center shrink-0">
+                        ${item.status === 'singing' ? '<i class="fa-solid fa-microphone"></i>' : '#' + (idx + 1)}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="font-bold text-white text-sm truncate">${escapeHtml(item.singerName)}</div>
+                        <div class="text-xs text-slate-300 truncate">${escapeHtml(item.songTitle)}</div>
+                    </div>
+                    <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${item.status === 'singing' ? 'bg-pink-500 text-white' : 'bg-white/15 text-white'}">
+                        ${item.status === 'singing' ? 'A Cantar' : item.addedAt}
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        // ================= PLAYER (BRILHO TOTAL, SEM OVERLAYS, MÁXIMA RESOLUÇÃO) =================
+        function extractYouTubeId(url) {
+            if (!url) return null;
+            const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+            const match = String(url).match(regExp);
+            return (match && match[2].length === 11) ? match[2] : null;
+        }
+
+        function forceHighestYouTubeQuality(player) {
+            if (!player || typeof player.setPlaybackQuality !== 'function') return;
+            try {
+                const levels = typeof player.getAvailableQualityLevels === 'function'
+                    ? player.getAvailableQualityLevels()
+                    : [];
+                const preferred = ['highres', 'hd2160', 'hd1440', 'hd1080', 'hd720'];
+                const best = preferred.find(q => levels.includes(q)) || 'highres';
+                player.setPlaybackQuality(best);
+            } catch (e) {
+                try { player.setPlaybackQuality('hd1080'); } catch (_) {}
+            }
+        }
+
+        function openPlayer(songId, singerName = '') {
+            const song = songs.find(s => s.id === songId);
+            if (!song) {
+                showToast('Esta música foi removida do catálogo.');
+                return;
+            }
+
+            destroyMedia();
+            activePlayerSong = song;
+            isPlaying = true;
+            isMuted = false;
+
+            document.getElementById('player-title').textContent = song.title;
+            document.getElementById('player-style-badge').textContent = song.style;
+            document.getElementById('player-subtitle').textContent = singerName
+                ? `${song.artist} — A cantar: ${singerName}`
+                : song.artist;
+            document.getElementById('player-volume').value = 100;
+            setMuteButtonUI(false);
+            setPlayButtonUI(true);
+
+            const mediaContainer = document.getElementById('player-media-container');
+            const visualizer = document.getElementById('stage-visualizer');
+            const ytId = extractYouTubeId(song.videoUrl);
+
+            if (ytId) {
+                playerSourceType = 'youtube';
+                visualizer.classList.add('hidden');
+                mediaContainer.className = 'w-full h-full flex items-center justify-center bg-black';
+                mediaContainer.innerHTML = `<div class="yt-clean-wrapper"><div id="yt-player-frame"></div></div>`;
+                initYouTubePlayer(ytId);
+            } else if (song.videoUrl && song.videoUrl.match(/\.(mp4|webm|ogg)(\?.*)?$/i)) {
+                playerSourceType = 'mp4';
+                visualizer.classList.add('hidden');
+                mediaContainer.className = 'w-full h-full flex items-center justify-center bg-black';
+                const video = document.createElement('video');
+                video.src = song.videoUrl;
+                video.className = 'w-full h-full object-contain bg-black';
+                video.playsInline = true;
+                video.autoplay = true;
+                video.addEventListener('play', () => setPlayButtonUI(true));
+                video.addEventListener('pause', () => setPlayButtonUI(false));
+                mediaContainer.appendChild(video);
+                activeVideoEl = video;
+                activeVideoEl.play().catch(() => setPlayButtonUI(false));
+            } else {
+                playerSourceType = 'stage';
+                mediaContainer.className = 'hidden';
+                visualizer.classList.remove('hidden');
+            }
+
+            document.getElementById('player-modal').classList.remove('hidden');
+        }
+
+        function initYouTubePlayer(videoId) {
+            if (!ytApiReady || !window.YT || !YT.Player) {
+                setTimeout(() => {
+                    if (activePlayerSong && playerSourceType === 'youtube') initYouTubePlayer(videoId);
+                }, 200);
+                return;
+            }
+            ytPlayer = new YT.Player('yt-player-frame', {
+                videoId: videoId,
+                playerVars: {
+                    autoplay: 1,
+                    controls: 0,
+                    modestbranding: 1,
+                    rel: 0,
+                    iv_load_policy: 3,
+                    disablekb: 1,
+                    playsinline: 1,
+                    cc_load_policy: 0,
+                    fs: 0
+                },
+                events: {
+                    onReady: (e) => {
+                        forceHighestYouTubeQuality(e.target);
+                        e.target.setVolume(100);
+                        e.target.playVideo();
+                    },
+                    onStateChange: (e) => {
+                        if (e.data === YT.PlayerState.PLAYING) {
+                            forceHighestYouTubeQuality(e.target);
+                            setPlayButtonUI(true);
+                        } else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED) {
+                            setPlayButtonUI(false);
+                        }
+                    }
+                }
+            });
+        }
+
+        function destroyMedia() {
+            if (activeVideoEl) {
+                activeVideoEl.pause();
+                activeVideoEl.src = '';
+                activeVideoEl = null;
+            }
+            if (ytPlayer && typeof ytPlayer.destroy === 'function') {
+                ytPlayer.destroy();
+                ytPlayer = null;
+            }
+            const mediaContainer = document.getElementById('player-media-container');
+            mediaContainer.innerHTML = '';
+            mediaContainer.className = 'w-full h-full flex items-center justify-center bg-black';
+        }
+
+        function closePlayer() {
+            if (document.fullscreenElement) {
+                document.exitFullscreen().catch(() => {});
+            }
+            destroyMedia();
+            document.getElementById('player-modal').classList.add('hidden');
+            activePlayerSong = null;
+            isPlaying = false;
+        }
+
+        function togglePlayPause() {
+            const nextState = !isPlaying;
+            if (playerSourceType === 'youtube' && ytPlayer) {
+                if (nextState) ytPlayer.playVideo();
+                else ytPlayer.pauseVideo();
+            } else if (playerSourceType === 'mp4' && activeVideoEl) {
+                if (nextState) activeVideoEl.play().catch(() => {});
+                else activeVideoEl.pause();
+            }
+            setPlayButtonUI(nextState);
+        }
+
+        function setPlayButtonUI(playing) {
+            isPlaying = playing;
+            document.getElementById('player-play-btn').innerHTML = playing
+                ? '<i class="fa-solid fa-pause"></i>'
+                : '<i class="fa-solid fa-play ml-0.5"></i>';
+        }
+
+        function restartPlayer() {
+            if (playerSourceType === 'youtube' && ytPlayer) {
+                ytPlayer.seekTo(0, true);
+                ytPlayer.playVideo();
+                forceHighestYouTubeQuality(ytPlayer);
+            } else if (playerSourceType === 'mp4' && activeVideoEl) {
+                activeVideoEl.currentTime = 0;
+                activeVideoEl.play().catch(() => {});
+            }
+            setPlayButtonUI(true);
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            if (playerSourceType === 'youtube' && ytPlayer) {
+                if (isMuted) ytPlayer.mute();
+                else ytPlayer.unMute();
+            } else if (playerSourceType === 'mp4' && activeVideoEl) {
+                activeVideoEl.muted = isMuted;
+            }
+            setMuteButtonUI(isMuted);
+        }
+
+        function setMuteButtonUI(muted) {
+            document.getElementById('player-mute-btn').innerHTML = muted
+                ? '<i class="fa-solid fa-volume-xmark text-sm text-red-400"></i>'
+                : '<i class="fa-solid fa-volume-high text-sm"></i>';
+        }
+
+        function setVolume(val) {
+            const v = Number(val);
+            isMuted = v === 0;
+            if (playerSourceType === 'youtube' && ytPlayer) {
+                ytPlayer.setVolume(v);
+                if (v > 0) ytPlayer.unMute();
+            } else if (playerSourceType === 'mp4' && activeVideoEl) {
+                activeVideoEl.volume = v / 100;
+                activeVideoEl.muted = v === 0;
+            }
+            setMuteButtonUI(isMuted);
+        }
+
+        function toggleFullscreen() {
+            const modal = document.getElementById('player-modal');
+            if (!document.fullscreenElement) {
+                modal.requestFullscreen?.().catch(() => {});
+            } else {
+                document.exitFullscreen?.().catch(() => {});
+            }
+        }
+
+        // ================= PAINEL ADMIN =================
+        function openAdminAccess() {
+            if (isAdminAuthenticated) openAdminPanel();
+            else {
+                document.getElementById('admin-password-input').value = '';
+                document.getElementById('admin-login-error').classList.add('hidden');
+                document.getElementById('admin-login-modal').classList.remove('hidden');
+                setTimeout(() => document.getElementById('admin-password-input').focus(), 100);
+            }
+        }
+        function closeAdminLogin() { document.getElementById('admin-login-modal').classList.add('hidden'); }
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            if (document.getElementById('admin-password-input').value === ADMIN_PASSWORD) {
+                isAdminAuthenticated = true;
+                closeAdminLogin();
+                openAdminPanel();
+                showToast('Bem-vindo ao Painel Admin!');
+            } else {
+                document.getElementById('admin-login-error').classList.remove('hidden');
+            }
+        }
+        function openAdminPanel() {
+            document.getElementById('admin-panel-modal').classList.remove('hidden');
+            renderAdminPanel();
+        }
+        function closeAdminPanel() { document.getElementById('admin-panel-modal').classList.add('hidden'); }
+        function switchAdminTab(tab) { currentAdminTab = tab; renderAdminPanel(); }
+
+        function renderAdminPanel() {
+            document.getElementById('admin-queue-count').textContent = queue.filter(q => q.status !== 'done').length;
+            document.getElementById('admin-songs-count').textContent = songs.length;
+
+            const isQueueTab = currentAdminTab === 'queue';
+            document.getElementById('admin-tab-queue').className = `px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 ${isQueueTab ? 'bg-purple-600 text-white shadow-lg' : 'bg-white/10 text-slate-200'}`;
+            document.getElementById('admin-tab-songs').className = `px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 ${!isQueueTab ? 'bg-purple-600 text-white shadow-lg' : 'bg-white/10 text-slate-200'}`;
+
+            document.getElementById('admin-section-queue').classList.toggle('hidden', !isQueueTab);
+            document.getElementById('admin-section-songs').classList.toggle('hidden', isQueueTab);
+            document.getElementById('clear-completed-btn').classList.toggle('hidden', !isQueueTab);
+
+            // Fila Admin
+            const qContainer = document.getElementById('admin-section-queue');
+            if (queue.length === 0) {
+                qContainer.innerHTML = `<div class="glass rounded-2xl p-10 text-center text-slate-300">Nenhum cantor na lista de espera.</div>`;
+            } else {
+                const songIds = new Set(songs.map(s => s.id));
+                qContainer.innerHTML = queue.map((item, idx) => {
+                    const missing = !songIds.has(item.songId);
+                    const isDone = item.status === 'done';
+                    const isSinging = item.status === 'singing';
+                    return `
+                    <div class="glass rounded-2xl p-4 border ${isSinging ? 'border-pink-400/60 bg-pink-500/15' : 'border-white/10'} ${isDone ? 'opacity-50' : ''} flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-4 min-w-0">
+                            <div class="w-10 h-10 rounded-xl ${isSinging ? 'bg-pink-500 text-white' : 'bg-white/10 text-white'} font-bold flex items-center justify-center shrink-0">
+                                ${isDone ? '<i class="fa-solid fa-check"></i>' : '#' + (idx + 1)}
+                            </div>
+                            <div class="min-w-0">
+                                <div class="font-bold text-white truncate flex items-center gap-2">
+                                    ${escapeHtml(item.singerName)}
+                                    ${isSinging ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-pink-500 text-white uppercase">A Cantar</span>' : ''}
+                                    ${isDone ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-200 uppercase">Concluída</span>' : ''}
+                                </div>
+                                <div class="text-xs text-slate-300 truncate">
+                                    ${escapeHtml(item.songTitle)} • ${escapeHtml(item.songStyle)}
+                                    ${missing ? '<span class="text-red-300 ml-1">(Música apagada)</span>' : ''}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            ${!missing && !isDone ? `<button onclick="setQueueStatus('${item.queueId}', 'singing'); openPlayer('${item.songId}', '${escapeHtml(item.singerName)}')" class="px-3 py-2 rounded-xl btn-primary-gradient text-white text-xs font-bold"><i class="fa-solid fa-play mr-1"></i>A Cantar</button>` : ''}
+                            ${!isDone ? `<button onclick="setQueueStatus('${item.queueId}', 'done')" class="px-3 py-2 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/40 text-emerald-100 text-xs font-semibold">Concluir</button>` : ''}
+                            <button onclick="removeQueueItem('${item.queueId}')" class="px-3 py-2 rounded-xl bg-red-500/25 hover:bg-red-500/40 text-red-100 text-xs font-semibold"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+
+            // Tabela Músicas
+            const tbody = document.getElementById('admin-songs-table-body');
+            tbody.innerHTML = songs.map(song => {
+                const hasYt = Boolean(extractYouTubeId(song.videoUrl));
+                const sourceText = hasYt ? 'YouTube HD' : (song.videoUrl ? 'MP4 direto' : 'Palco Visual');
+                return `
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="p-4"><div class="font-bold text-white">${escapeHtml(song.title)}</div><div class="text-xs text-slate-300">${escapeHtml(song.artist)}</div></td>
+                    <td class="p-4"><span class="px-2.5 py-1 rounded-full text-xs font-semibold ${song.style === 'Disney Songs' ? 'bg-blue-500/25 text-blue-200' : 'bg-pink-500/25 text-pink-200'}">${escapeHtml(song.style)}</span></td>
+                    <td class="p-4 text-xs text-cyan-200">${sourceText}</td>
+                    <td class="p-4 text-right whitespace-nowrap space-x-1.5">
+                        <button onclick="openSongFormModal('${song.id}')" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-purple-500/35 text-white text-xs font-semibold"><i class="fa-solid fa-pen mr-1"></i>Editar</button>
+                        <button onclick="deleteSong('${song.id}')" class="px-3 py-1.5 rounded-lg bg-red-500/25 hover:bg-red-500/40 text-red-100 text-xs font-semibold"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function setQueueStatus(queueId, status) {
+            queue = queue.map(q => {
+                if (status === 'singing' && q.status === 'singing' && q.queueId !== queueId) return { ...q, status: 'waiting' };
+                return q.queueId === queueId ? { ...q, status } : q;
+            });
+            saveQueue();
+            renderAll();
+        }
+
+        function removeQueueItem(queueId) {
+            queue = queue.filter(q => q.queueId !== queueId);
+            saveQueue();
+            renderAll();
+            showToast('Entrada removida da lista de espera.');
+        }
+
+        function clearCompletedQueue() {
+            const before = queue.length;
+            queue = queue.filter(q => q.status !== 'done');
+            saveQueue();
+            renderAll();
+            showToast(`${before - queue.length} entrada(s) concluída(s) removida(s).`);
+        }
+
+        // ================= CRUD MÚSICAS =================
+        function openSongFormModal(songId = null) {
+            const isEdit = Boolean(songId);
+            document.getElementById('song-form-title').textContent = isEdit ? 'Editar Música' : 'Adicionar Nova Música';
+            if (isEdit) {
+                const s = songs.find(x => x.id === songId);
+                if (!s) return;
+                document.getElementById('sf-id').value = s.id;
+                document.getElementById('sf-title').value = s.title;
+                document.getElementById('sf-artist').value = s.artist;
+                document.getElementById('sf-style').value = s.style;
+                document.getElementById('sf-video-url').value = s.videoUrl || '';
+            } else {
+                document.getElementById('sf-id').value = '';
+                document.getElementById('sf-title').value = '';
+                document.getElementById('sf-artist').value = '';
+                document.getElementById('sf-style').value = 'POP';
+                document.getElementById('sf-video-url').value = '';
+            }
+            document.getElementById('song-form-modal').classList.remove('hidden');
+        }
+
+        function closeSongFormModal() { document.getElementById('song-form-modal').classList.add('hidden'); }
+
+        function saveSongForm(e) {
+            e.preventDefault();
+            const id = document.getElementById('sf-id').value;
+            const songData = {
+                id: id || 'song-' + Date.now(),
+                title: document.getElementById('sf-title').value.trim(),
+                artist: document.getElementById('sf-artist').value.trim(),
+                style: document.getElementById('sf-style').value,
+                videoUrl: document.getElementById('sf-video-url').value.trim()
+            };
+            if (id) {
+                const idx = songs.findIndex(s => s.id === id);
+                if (idx !== -1) songs[idx] = songData;
+                showToast('Música atualizada!');
+            } else {
+                songs.unshift(songData);
+                showToast('Nova música adicionada!');
+            }
+            saveSongs();
+            closeSongFormModal();
+            renderAll();
+        }
+
+        function deleteSong(songId) {
+            songs = songs.filter(s => s.id !== songId);
+            saveSongs();
+            renderAll();
+            showToast('Música eliminada.');
+        }
+
+        // ================= UTILITÁRIOS =================
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+    </script>
+</body>
+</html>
